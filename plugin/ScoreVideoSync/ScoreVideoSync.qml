@@ -164,6 +164,7 @@ MuseScore {
         var candidates = []
         if (Qt.platform.os === "windows") {
             candidates = ["C:/Program Files/mpv/mpv.exe", "C:/Program Files/MPV Player/mpv.exe",
+                          "C:/ProgramData/chocolatey/lib/mpvio.install/tools/mpv.exe",
                           "C:/ProgramData/chocolatey/bin/mpv.exe"]
         } else if (Qt.platform.os === "osx") {
             candidates = ["/opt/homebrew/bin/mpv", "/usr/local/bin/mpv", "/Applications/mpv.app/Contents/MacOS/mpv"]

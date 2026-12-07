@@ -63,6 +63,7 @@ function Find-Mpv {
         "$env:ProgramFiles\MPV Player\mpv.exe",
         "$env:LOCALAPPDATA\Programs\mpv\mpv.exe",
         "$env:USERPROFILE\scoop\apps\mpv\current\mpv.exe",
+        "$env:ProgramData\chocolatey\lib\mpvio.install\tools\mpv.exe",
         "$env:ProgramData\chocolatey\bin\mpv.exe"
     )
     foreach ($c in $candidates) { if (Test-Path $c) { return $c } }

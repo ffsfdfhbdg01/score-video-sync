@@ -31,6 +31,8 @@ jobs:
         shell: pwsh
         run: |
           choco install mpv ffmpeg -y --no-progress
+          # mpvio.install adds its folder to the machine PATH only; later steps need it too.
+          "C:\ProgramData\chocolatey\lib\mpvio.install\tools" | Out-File -Append $env:GITHUB_PATH
           "C:\ProgramData\chocolatey\bin" | Out-File -Append $env:GITHUB_PATH
 
       - name: End-to-end sync test
