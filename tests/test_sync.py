@@ -25,6 +25,8 @@ ROOT = Path(__file__).resolve().parents[1]
 LUA = ROOT / "plugin" / "ScoreVideoSync" / "score-video-sync.lua"
 # lavfi sources cannot seek, so render a real file with frequent keyframes.
 TESTSRC = "testsrc=duration=120:size=320x180:rate=30"
+# EBU Tech 3341 reference: stereo 1 kHz sine at -23 dBFS reads -23.0 LUFS.
+TONE = "aevalsrc=0.0707946*sin(2*PI*1000*t)|0.0707946*sin(2*PI*1000*t):s=48000:d=120"
 VIDEO = ""
 
 
@@ -33,7 +35,8 @@ def make_video(mpv: str, workdir: Path) -> str:
     ffmpeg = shutil.which("ffmpeg")
     if ffmpeg:
         cmd = [ffmpeg, "-hide_banner", "-loglevel", "error", "-y", "-f", "lavfi", "-i", TESTSRC,
-               "-c:v", "libx264", "-preset", "ultrafast", "-g", "15", str(out)]
+               "-f", "lavfi", "-i", TONE, "-c:v", "libx264", "-preset", "ultrafast", "-g", "15",
+               "-c:a", "flac", "-shortest", str(out)]
     else:
         cmd = [mpv, "--no-config", "--really-quiet", f"av://lavfi:{TESTSRC}", f"--o={out}",
                "--ovc=libx264", "--ovcopts=g=15,preset=ultrafast"]
@@ -71,6 +74,15 @@ class Ipc:
                     break
                 data += chunk
             return data.splitlines()
+
+    def command(self, *args) -> None:
+        self.request_id += 1
+        msg = json.dumps({"command": list(args), "request_id": self.request_id}).encode() + b"\n"
+        try:
+            self._exchange(msg)
+        except OSError:
+            time.sleep(0.05)
+            self._exchange(msg)
 
     def get(self, prop: str):
         self.request_id += 1
@@ -225,6 +237,23 @@ def main() -> int:
             run_loop(plugin, 2.0, clock, playing=True)
             pos, expected = position(ipc), 10.0 + score_now(clock)
             check("jump while playing", abs(pos - expected) < 0.12, f"drift={pos - expected:+.3f}s")
+
+            # 4b. Loudness meter and audio gain (needs the reference tone track).
+            if ipc.get("current-tracks/audio/id") is not None:
+                run_loop(plugin, 4.0, clock, playing=True)
+                meta = ipc.get("af-metadata/svsmeter") or {}
+                m = float(meta.get("lavfi.r128.M", "nan"))
+                check("meter reads reference tone at -23 LUFS", abs(m + 23.0) < 0.3, f"M={m:.2f}")
+                ipc.command("script-message", "svs-gain", "6")
+                run_loop(plugin, 4.0, clock, playing=True)
+                meta = ipc.get("af-metadata/svsmeter") or {}
+                st = float(meta.get("lavfi.r128.S", "nan"))
+                check("+6 dB gain raises loudness by 6 LU", abs(st + 17.0) < 0.3, f"S={st:.2f}")
+                check("gain reported to the plugin", abs(float(plugin.mpv_status().get("gain", 0)) - 6.0) < 0.01,
+                      str(plugin.mpv_status().get("gain")))
+                ipc.command("script-message", "svs-gain", "0")
+            else:
+                print("SKIP loudness checks (test video has no audio; install ffmpeg)")
 
             # 5. Stop playback: video pauses at the score position.
             run_loop(plugin, 1.0, clock, playing=False)

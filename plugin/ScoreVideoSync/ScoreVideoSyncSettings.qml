@@ -20,7 +20,7 @@ MuseScore {
     pluginType: "dialog"
     requiresScore: true
     width: 640
-    height: 470
+    height: 580
 
     property string pluginDir: ""
     property string scoreKey: ""
@@ -156,6 +156,9 @@ MuseScore {
         videoStartField.text = formatTime(entry.videoStart || 0)
         offsetField.text = String(Number(entry.offset || 0) * 1000)
         mpvField.text = root.config.mpvPath || ""
+        gainField.text = String(Number(entry.gain || 0))
+        meterBox.checked = root.config.meter !== false
+        targetField.text = String(root.config.target === undefined ? -23 : root.config.target)
         onTopBox.checked = root.config.onTop !== false
 
         mpvPathFile.source = pathIn("mpv-path.txt")
@@ -185,6 +188,16 @@ MuseScore {
             root.message = "Times must look like 75.5 or 1:15.5, offset in milliseconds."
             return false
         }
+        var gain = Number(String(gainField.text).trim().replace(",", ".") || "0")
+        var target = Number(String(targetField.text).trim().replace(",", ".") || "-23")
+        if (isNaN(gain) || gain < -40 || gain > 20) {
+            root.message = "Audio gain must be a number of dB between -40 and +20."
+            return false
+        }
+        if (isNaN(target) || target > 0 || target < -60) {
+            root.message = "Loudness target must be in LUFS, e.g. -23 or -14."
+            return false
+        }
         var video = String(videoField.text).trim()
         if (video.indexOf("file:") === 0) {
             video = localPath(video)
@@ -192,11 +205,14 @@ MuseScore {
         root.config.version = 1
         root.config.mpvPath = String(mpvField.text).trim()
         root.config.onTop = onTopBox.checked
+        root.config.meter = meterBox.checked
+        root.config.target = target
         root.config.scores[root.scoreKey] = {
             video: video,
             scoreStart: scoreStart,
             videoStart: videoStart,
-            offset: offsetMs / 1000
+            offset: offsetMs / 1000,
+            gain: gain
         }
         configFile.source = pathIn("svs-config.json")
         if (!configFile.write(JSON.stringify(root.config, null, 2) + "\n")) {
@@ -302,6 +318,44 @@ MuseScore {
                 text: "+ moves the picture ahead of the music"
                 opacity: 0.6
             }
+        }
+
+        Label {
+            text: "Video audio"
+            font.bold: true
+            Layout.topMargin: 6
+        }
+        GridLayout {
+            columns: 3
+            columnSpacing: 10
+            rowSpacing: 6
+            Layout.fillWidth: true
+
+            Label { text: "Gain (dB)" }
+            TextField {
+                id: gainField
+                Layout.preferredWidth: 140
+                selectByMouse: true
+            }
+            Label {
+                text: "-40 to +20; live: Up/Down in the video window"
+                opacity: 0.6
+            }
+
+            Label { text: "Loudness target (LUFS)" }
+            TextField {
+                id: targetField
+                Layout.preferredWidth: 140
+                selectByMouse: true
+            }
+            Label {
+                text: "-23 EBU R128, -24 ATSC, -14 streaming"
+                opacity: 0.6
+            }
+        }
+        CheckBox {
+            id: meterBox
+            text: "Show the loudness meter (LUFS / true peak) in the video window"
         }
 
         Label {

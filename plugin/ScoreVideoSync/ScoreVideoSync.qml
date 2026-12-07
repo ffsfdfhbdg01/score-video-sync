@@ -45,6 +45,9 @@ MuseScore {
     property real videoStart: 0
     property real scoreStart: 0
     property real offset: 0
+    property string scoreKey: ""
+    property real gainDb: 0
+    property bool meterOn: true
 
     property real previousPlayTime: -1
     property int movingSamples: 0
@@ -296,6 +299,13 @@ MuseScore {
         root.videoStart = Number(entry.videoStart) || 0
         root.scoreStart = Number(entry.scoreStart) || 0
         root.offset = Number(entry.offset) || 0
+        root.scoreKey = key
+        root.gainDb = Number(entry.gain) || 0
+        root.meterOn = config.meter !== false
+        var target = Number(config.target)
+        if (isNaN(target) || config.target === undefined || config.target === null || config.target === "") {
+            target = -23
+        }
 
         root.startedMs = Date.now()
         root.session = String(root.startedMs) + "-" + String(Math.floor(Math.random() * 1e9))
@@ -320,7 +330,10 @@ MuseScore {
             "--script-opts-append=svs-state=" + pathIn(".svs-state.json"),
             "--script-opts-append=svs-status=" + pathIn(".svs-mpv.json"),
             "--script-opts-append=svs-session=" + root.session,
-            "--script-opts-append=svs-started=" + String(root.startedMs)
+            "--script-opts-append=svs-started=" + String(root.startedMs),
+            "--script-opts-append=svs-gain=" + root.gainDb.toFixed(2),
+            "--script-opts-append=svs-meter=" + (root.meterOn ? "yes" : "no"),
+            "--script-opts-append=svs-target=" + target.toFixed(1)
         ]
         if (config.onTop !== false) {
             args.push("--ontop=yes")
@@ -369,6 +382,7 @@ MuseScore {
                 finish("video window closed", true)
                 return
             }
+            rememberAudioSettings(status)
             if (status.heartbeat !== root.mpvHeartbeat) {
                 root.mpvHeartbeat = status.heartbeat
                 root.mpvHeartbeatAt = now
@@ -384,6 +398,33 @@ MuseScore {
             writeState(0, false, true, "mpv did not start")
             fail("mpv did not start. Install mpv or set its path in Score Video Sync: Settings.")
         }
+    }
+
+    // Gain and meter changed in the video window (Up/Down, L) are saved so the
+    // next session starts the same way. Re-reads the config to keep other edits.
+    function rememberAudioSettings(status) {
+        var gain = Number(status.gain)
+        var gainChanged = !isNaN(gain) && Math.abs(gain - root.gainDb) > 0.001
+        var meterChanged = typeof status.meter === "boolean" && status.meter !== root.meterOn
+        if (!gainChanged && !meterChanged) {
+            return
+        }
+        var config = readJson(configFile, pathIn("svs-config.json")) || {}
+        if (!config.scores) {
+            config.scores = {}
+        }
+        if (gainChanged) {
+            root.gainDb = gain
+            if (config.scores[root.scoreKey]) {
+                config.scores[root.scoreKey].gain = Math.round(gain * 100) / 100
+            }
+        }
+        if (meterChanged) {
+            root.meterOn = status.meter
+            config.meter = status.meter
+        }
+        configFile.source = pathIn("svs-config.json")
+        configFile.write(JSON.stringify(config, null, 2) + "\n")
     }
 
     function finish(reason, ownsSlot) {

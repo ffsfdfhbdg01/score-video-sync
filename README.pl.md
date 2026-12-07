@@ -10,6 +10,7 @@ odtwarzaniem w MuseScore — start, stop i każde kliknięcie w takt.
 - Bez kompilowania i bez programów pomocniczych: jeden folder wtyczki + mpv
 - Nigdy nie zmienia partytury
 - Wideo i ustawienia czasu są zapamiętywane osobno dla każdej partytury
+- Głośność dźwięku filmu w dB i miernik głośności EBU R128 (LUFS, LRA, true peak)
 
 > Score Video Sync to niezależny projekt, niezwiązany z MuseScore ani Muse Group.
 
@@ -75,6 +76,34 @@ widzi folderu wtyczki).
    synchronizację. Ponowne uruchomienie wtyczki otwiera okno od nowa.
 
 Czas można wpisać w sekundach (`75.5`) albo minutach:sekundach (`1:15.5`).
+
+### Głośność filmu i miernik LUFS
+
+W prawym górnym rogu okna wideo jest panel głośności, mierzony **po**
+wzmocnieniu, czyli to, co faktycznie słyszysz z filmu:
+
+- **M** — głośność chwilowa (400 ms), **S** — krótkoterminowa (3 s), paski w
+  LUFS; biała kreska to cel. Zielony do 1 LU ponad celem, bursztynowy do 3 LU,
+  powyżej czerwony.
+- **I** — głośność zintegrowana i **LRA** — zakres głośności od otwarcia okna
+  (lub od resetu), **TP** — true peak w dBTP (bursztynowy powyżej −3, czerwony
+  powyżej −1 dBTP).
+
+Klawisze w oknie wideo:
+
+| Klawisz | Działanie |
+|---------|-----------|
+| ↑ / ↓ | głośność filmu ±1 dB |
+| Shift+↑ / Shift+↓ | ±0,1 dB |
+| G | powrót do 0 dB |
+| L | pokaż / ukryj miernik |
+| R | wyzeruj głośność zintegrowaną i LRA |
+
+Wzmocnienie (od −40 do +20 dB) i widoczność miernika zapisują się same.
+Wzmocnienie startowe, cel (−23 EBU R128, −24 ATSC A/85, −14 dla serwisów
+streamingowych) i miernik można też ustawić w *Settings → Video audio*.
+Miernik mierzy tylko dźwięk filmu — dźwięk odtwarzany przez MuseScore nie
+przechodzi przez mpv.
 
 ### Przykład
 

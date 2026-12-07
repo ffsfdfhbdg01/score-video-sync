@@ -10,6 +10,7 @@ stop, and every click on a measure.
 - Nothing to compile and no helper program: one plugin folder plus mpv
 - Never edits your score
 - Video and timing are remembered per score
+- Video audio gain in dB and an EBU R128 loudness meter (LUFS, LRA, true peak)
 
 > Score Video Sync is an independent project. It is not affiliated with or
 > endorsed by MuseScore or Muse Group.
@@ -72,6 +73,33 @@ cannot read the plugin folder.
    Running the plugin again restarts the window.
 
 Times can be typed as seconds (`75.5`) or minutes:seconds (`1:15.5`).
+
+### Video audio and loudness meter
+
+The video window shows a loudness panel (top right) measured **after** the
+gain, i.e. what you hear from the video:
+
+- **M** momentary (400 ms) and **S** short-term (3 s) loudness bars in LUFS;
+  the white tick marks the target. Green up to 1 LU above the target, amber up
+  to 3 LU above, red beyond.
+- **I** integrated loudness and **LRA** loudness range since the window opened
+  (or since the last reset), **TP** true peak in dBTP (amber above −3, red
+  above −1 dBTP).
+
+Keys in the video window:
+
+| Key | Action |
+|-----|--------|
+| ↑ / ↓ | video audio gain ±1 dB |
+| Shift+↑ / Shift+↓ | ±0.1 dB |
+| G | gain back to 0 dB |
+| L | show / hide the meter |
+| R | reset integrated loudness and LRA |
+
+Gain (−40 to +20 dB) and meter visibility are saved automatically; the
+starting gain, the target (−23 EBU R128, −24 ATSC A/85, −14 for streaming) and
+the meter can also be set in *Settings → Video audio*. The meter measures the
+video's sound only: MuseScore's own playback is not routed through mpv.
 
 ## How it works
 
