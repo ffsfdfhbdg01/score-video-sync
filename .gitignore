@@ -1,0 +1,8 @@
+dist/
+__pycache__/
+*.pyc
+# runtime files the plugin writes next to itself
+plugin/ScoreVideoSync/svs-config.json
+plugin/ScoreVideoSync/svs-status.json
+plugin/ScoreVideoSync/.svs-*.json
+plugin/ScoreVideoSync/mpv-path.txt

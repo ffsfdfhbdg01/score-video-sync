@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  sync-test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install mpv and ffmpeg (Linux)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y mpv ffmpeg
+
+      - name: Install mpv and ffmpeg (macOS)
+        if: runner.os == 'macOS'
+        run: brew install mpv ffmpeg
+
+      - name: Install mpv and ffmpeg (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          choco install mpv ffmpeg -y --no-progress
+          "C:\ProgramData\chocolatey\bin" | Out-File -Append $env:GITHUB_PATH
+
+      - name: End-to-end sync test
+        run: python tests/test_sync.py
+
+      - name: Installer smoke test (POSIX)
+        if: runner.os != 'Windows'
+        run: |
+          dir=$(mktemp -d)
+          sh install.sh --plugins-dir "$dir" </dev/null
+          test -f "$dir/ScoreVideoSync/ScoreVideoSync.qml"
+          test -s "$dir/ScoreVideoSync/mpv-path.txt"
+          sh install.sh --uninstall --purge --plugins-dir "$dir"
+          test ! -e "$dir/ScoreVideoSync"
+
+      - name: Installer smoke test (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $dir = Join-Path $env:RUNNER_TEMP plugins
+          ./install.ps1 -PluginsDir $dir
+          if (-not (Test-Path "$dir/ScoreVideoSync/ScoreVideoSync.qml")) { throw "plugin not installed" }
+          if (-not (Test-Path "$dir/ScoreVideoSync/mpv-path.txt")) { throw "mpv not found" }
+          ./install.ps1 -PluginsDir $dir -Uninstall -Purge
+          if (Test-Path "$dir/ScoreVideoSync") { throw "uninstall failed" }

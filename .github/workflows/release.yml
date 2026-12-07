@@ -1,0 +1,39 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check plugin version matches the tag
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          for f in plugin/ScoreVideoSync/ScoreVideoSync.qml plugin/ScoreVideoSync/ScoreVideoSyncSettings.qml; do
+            grep -q "version: \"$version\"" "$f" || { echo "$f does not declare version $version"; exit 1; }
+          done
+
+      - name: Build package
+        run: |
+          name="score-video-sync-${GITHUB_REF_NAME#v}"
+          mkdir -p "dist/$name"
+          cp -r plugin install.ps1 install.cmd install.sh README.md README.pl.md LICENSE CHANGELOG.md "dist/$name/"
+          chmod +x "dist/$name/install.sh"
+          cd dist
+          zip -r "$name.zip" "$name"
+          sha256sum "$name.zip" > SHA256SUMS.txt
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/*.zip dist/SHA256SUMS.txt \
+            --title "Score Video Sync ${GITHUB_REF_NAME#v}" \
+            --notes-file CHANGELOG.md

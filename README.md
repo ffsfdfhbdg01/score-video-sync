@@ -1,0 +1,127 @@
+# Score Video Sync
+
+Write music to picture in **MuseScore Studio 4**: the video for your score plays
+in an [mpv](https://mpv.io) window that follows MuseScore's playback — play,
+stop, and every click on a measure.
+
+[Polska instrukcja → README.pl.md](README.pl.md)
+
+- Windows, macOS and Linux
+- Nothing to compile and no helper program: one plugin folder plus mpv
+- Never edits your score
+- Video and timing are remembered per score
+
+> Score Video Sync is an independent project. It is not affiliated with or
+> endorsed by MuseScore or Muse Group.
+
+## Requirements
+
+- MuseScore Studio 4.4 or newer (developed on 4.7.8)
+- mpv (developed with 0.42) — the installer can install it for you
+
+## Install
+
+Download `score-video-sync-<version>.zip` from
+[Releases](../../releases/latest), unpack it, then:
+
+| System  | Run |
+|---------|-----|
+| Windows | double-click `install.cmd` (or `powershell -ExecutionPolicy Bypass -File install.ps1`) |
+| macOS / Linux | `sh install.sh` in a terminal |
+
+The installer copies the `ScoreVideoSync` folder into MuseScore's plugins
+folder (it honours a custom folder set in *Preferences → Folders*), looks for
+mpv and offers to install it (winget, Homebrew, apt, dnf, pacman or zypper).
+
+Manual install: copy `plugin/ScoreVideoSync` into your MuseScore 4 plugins
+folder (by default `Documents/MuseScore4/Plugins`) and install mpv yourself.
+
+Then restart MuseScore and enable the plugins in **Home → Plugins**:
+**Score Video Sync** and **Score Video Sync: Settings**.
+
+### mpv
+
+| System | Command |
+|--------|---------|
+| Windows | `winget install shinchiro.mpv` |
+| macOS | `brew install mpv` |
+| Debian/Ubuntu | `sudo apt install mpv` |
+| Fedora | `sudo dnf install mpv` |
+| Arch | `sudo pacman -S mpv` |
+
+On Linux use the distribution package, not the Flatpak: a sandboxed mpv
+cannot read the plugin folder.
+
+## Use
+
+1. **Save the score.** Settings are stored per score file.
+2. **Plugins → Score Video Sync: Settings**
+   - *Browse…* — choose the video.
+   - *Score time* / *matches video time* — one moment that lines up. For music
+     starting at 0:00 of the score over a film where it should come in at
+     1:04.2, enter `0` and `1:04.2`. *Use playback position* copies the
+     current playback cursor into *Score time*.
+   - *Fine offset (ms)* — small corrections; positive values move the picture
+     ahead of the music.
+   - *Save and close*.
+3. **Plugins → Score Video Sync** starts the video window. Give it a shortcut
+   in *Preferences → Shortcuts* (search for "Score Video Sync").
+4. Work as usual: Play/Stop and clicking measures move the video with the
+   score. Control everything from MuseScore, not from the mpv window.
+5. **To stop**, close the video window. Closing the score stops it too.
+   Running the plugin again restarts the window.
+
+Times can be typed as seconds (`75.5`) or minutes:seconds (`1:15.5`).
+
+## How it works
+
+```
+MuseScore ── plugin (QML) ──writes──▶ .svs-state.json ──polled by──▶ score-video-sync.lua (inside mpv)
+              ▲                                                            │
+              └────────────── reads ◀── .svs-mpv.json ◀──writes────────────┘
+```
+
+The plugin samples the playback position and play state 5–10 times a second
+and writes them to a small JSON file. The Lua script inside mpv maps score
+time to video time (`video = videoStart + (score − scoreStart) + offset`),
+seeks on jumps, and absorbs small drift by changing playback speed by up to
+5 %, so the picture does not stutter. Each side stops when the other goes
+quiet, so no orphaned windows are left behind.
+
+The plugin reads the score's identity once at start and otherwise only the
+playback toolbar. It deliberately avoids `onScoreStateChanged` and frequent
+score access, which can make MuseScore 4's layout jump while editing.
+
+## Troubleshooting
+
+| Symptom | Fix |
+|---------|-----|
+| Nothing happens when running the plugin | Open *Score Video Sync: Settings*: the *Last run* line shows the reason (unsaved score, no video attached, mpv not found). |
+| "mpv did not start" | Use *Test* in Settings; enter the full path to mpv if needed. |
+| The video is consistently early or late | Adjust *Fine offset*; audio output latency differs between systems. |
+| Settings disappeared | They are tied to the score's file path: re-attach the video after moving or renaming the score. |
+
+Files the plugin writes inside its folder: `svs-config.json` (settings),
+`svs-status.json` (last run), `.svs-*.json` (runtime state).
+
+## Uninstall
+
+`install.ps1 -Uninstall` / `sh install.sh --uninstall` (add `-Purge` /
+`--purge` to delete saved settings too), or delete the `ScoreVideoSync`
+folder.
+
+## Development
+
+```
+python tests/test_sync.py          # end-to-end test against a real mpv
+python tests/test_sync.py --show   # same, with a visible window
+```
+
+The test plays the plugin's role, launches mpv with the Lua script on a
+generated video (needs ffmpeg, or an mpv built with encoding support) and
+checks seeking, playback drift, stopping, take-over and timeouts. CI runs it
+on Linux, macOS and Windows.
+
+## License
+
+[MIT](LICENSE)
