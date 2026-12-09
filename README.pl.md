@@ -6,6 +6,10 @@ odtwarzaniem w MuseScore — start, stop i każde kliknięcie w takt.
 
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/samuelszul)
 
+![Demo Score Video Sync: kliknięcie w takt przesuwa film, odtwarzanie idzie równo, głośność i miernik LUFS](docs/demo.gif)
+
+<sub>Film w demo: [Sintel](https://durian.blender.org) &copy; Blender Foundation, CC BY 3.0</sub>
+
 [English → README.md](README.md)
 
 - Windows, macOS i Linux

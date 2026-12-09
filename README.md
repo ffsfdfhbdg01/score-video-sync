@@ -6,6 +6,10 @@ stop, and every click on a measure.
 
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/samuelszul)
 
+![Score Video Sync demo: clicking a bar moves the video, playback stays in sync, gain and LUFS meter](docs/demo.gif)
+
+<sub>Demo film: [Sintel](https://durian.blender.org) &copy; Blender Foundation, CC BY 3.0</sub>
+
 [Polska instrukcja → README.pl.md](README.pl.md)
 
 - Windows, macOS and Linux
