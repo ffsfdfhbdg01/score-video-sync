@@ -477,7 +477,9 @@ end
 
 mp.register_event("file-loaded", setup_audio)
 mp.add_periodic_timer(0.1, draw_meter)
-mp.add_periodic_timer(0.02, draw_timecode)
+-- Redraw the timecode only when the position changes (once per shown frame,
+-- or on a seek), not on a timer.
+mp.observe_property("time-pos", "number", draw_timecode)
 
 -- Keys in the video window. Up/Down normally seek in mpv; here the score
 -- drives the position, so they adjust the video's audio level instead.
