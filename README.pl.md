@@ -10,12 +10,13 @@ odtwarzaniem w MuseScore — start, stop i każde kliknięcie w takt.
 
 <sub>Film w demo: [Sintel](https://durian.blender.org) &copy; Blender Foundation, CC BY 3.0</sub>
 
-[English → README.md](README.md)
+[English → README.md](README.md) · [Step-by-step user guide (EN) → docs/GUIDE.md](docs/GUIDE.md)
 
 - Windows, macOS i Linux
 - Bez kompilowania i bez programów pomocniczych: jeden folder wtyczki + mpv
 - Nigdy nie zmienia partytury
 - Wideo i ustawienia czasu są zapamiętywane osobno dla każdej partytury
+- Timecode (GG:MM:SS:KK) na górze obrazu, domyślnie włączony
 - Głośność dźwięku filmu w dB i miernik głośności EBU R128 (LUFS, LRA, true peak)
 
 > Score Video Sync to niezależny projekt, niezwiązany z MuseScore ani Muse Group.
@@ -95,6 +96,10 @@ wzmocnieniu, czyli to, co faktycznie słyszysz z filmu:
   (lub od resetu), **TP** — true peak w dBTP (bursztynowy powyżej −3, czerwony
   powyżej −1 dBTP).
 
+Na środku u góry obrazu widać timecode filmu (`gg:mm:ss:kk`, liczony od
+początku pliku w klatkach filmu). Klawisz **T** w oknie wideo go ukrywa i
+pokazuje; wybór się zapisuje, można go też zmienić w *Settings*.
+
 Klawisze w oknie wideo:
 
 | Klawisz | Działanie |
@@ -102,6 +107,7 @@ Klawisze w oknie wideo:
 | ↑ / ↓ | głośność filmu ±1 dB |
 | Shift+↑ / Shift+↓ | ±0,1 dB |
 | G | powrót do 0 dB |
+| T | pokaż / ukryj timecode |
 | L | pokaż / ukryj miernik |
 | R | wyzeruj głośność zintegrowaną i LRA |
 
@@ -137,7 +143,13 @@ Wybuch jest w 1:04 filmu i ma wypaść na pierwszą miarę taktu 17:
 
 ## Licencja
 
-[MIT](LICENSE)
+Copyright (C) 2026 Samuel Szulik ([github.com/ffsfdfhbdg01](https://github.com/ffsfdfhbdg01)).
+
+Wolne oprogramowanie na licencji [GNU GPL v3 lub nowszej](LICENSE) z jednym
+dodatkowym warunkiem (sekcja 7(b) GPL, zob. [NOTICE](NOTICE)): kto udostępnia ten
+kod lub program na nim oparty, musi zachować podpis *„Score Video Sync by Samuel
+Szulik (https://github.com/ffsfdfhbdg01)”*, także w credits lub oknie „O
+programie”. Wersja 1.0.0 została wydana na licencji MIT.
 
 ## Wsparcie
 

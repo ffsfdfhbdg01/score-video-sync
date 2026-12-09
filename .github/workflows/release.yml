@@ -24,7 +24,7 @@ jobs:
         run: |
           name="score-video-sync-${GITHUB_REF_NAME#v}"
           mkdir -p "dist/$name"
-          cp -r plugin install.ps1 install.cmd install.sh README.md README.pl.md LICENSE CHANGELOG.md "dist/$name/"
+          cp -r plugin install.ps1 install.cmd install.sh README.md README.pl.md LICENSE NOTICE CHANGELOG.md "dist/$name/"
           chmod +x "dist/$name/install.sh"
           cd dist
           zip -r "$name.zip" "$name"

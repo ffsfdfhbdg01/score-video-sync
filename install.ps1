@@ -19,6 +19,9 @@
 
 .EXAMPLE
     powershell -ExecutionPolicy Bypass -File .\install.ps1
+.NOTES
+    Copyright (C) 2026 Samuel Szulik (https://github.com/ffsfdfhbdg01)
+    SPDX-License-Identifier: GPL-3.0-or-later (see LICENSE and NOTICE)
 #>
 [CmdletBinding()]
 param(

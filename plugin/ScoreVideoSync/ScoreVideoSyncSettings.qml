@@ -1,7 +1,11 @@
 // Score Video Sync: settings dialog. Attaches a video to the current score,
 // sets how score time maps to video time, and configures mpv.
 //
-// SPDX-License-Identifier: MIT
+// Score Video Sync
+// Copyright (C) 2026 Samuel Szulik (https://github.com/ffsfdfhbdg01)
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Licensed under the GNU GPL v3 or later with an author-attribution term
+// (GPL section 7(b)); see the files LICENSE and NOTICE.
 
 import QtQuick
 import QtQuick.Controls
@@ -15,12 +19,12 @@ MuseScore {
 
     title: "Score Video Sync: Settings"
     description: "Attach a video to this score and set how score time maps to video time."
-    version: "1.0.0"
+    version: "1.1.0"
     categoryCode: "playback"
     pluginType: "dialog"
     requiresScore: true
     width: 640
-    height: 580
+    height: 640
 
     property string pluginDir: ""
     property string scoreKey: ""
@@ -160,6 +164,7 @@ MuseScore {
         meterBox.checked = root.config.meter !== false
         targetField.text = String(root.config.target === undefined ? -23 : root.config.target)
         onTopBox.checked = root.config.onTop !== false
+        timecodeBox.checked = root.config.timecode !== false
 
         mpvPathFile.source = pathIn("mpv-path.txt")
         mpvField.placeholderText = mpvPathFile.exists()
@@ -205,6 +210,7 @@ MuseScore {
         root.config.version = 1
         root.config.mpvPath = String(mpvField.text).trim()
         root.config.onTop = onTopBox.checked
+        root.config.timecode = timecodeBox.checked
         root.config.meter = meterBox.checked
         root.config.target = target
         root.config.scores[root.scoreKey] = {
@@ -379,7 +385,19 @@ MuseScore {
             id: onTopBox
             text: "Keep the video window on top"
         }
+        CheckBox {
+            id: timecodeBox
+            text: "Show the timecode (HH:MM:SS:FF) at the top of the video"
+        }
 
+        Label {
+            Layout.fillWidth: true
+            wrapMode: Text.Wrap
+            opacity: 0.55
+            font.pixelSize: 11
+            text: "Score Video Sync " + root.version + " by Samuel Szulik (github.com/ffsfdfhbdg01). "
+                + "Free software under the GNU GPL v3 or later, with no warranty; see LICENSE and NOTICE."
+        }
         Label {
             id: statusLabel
             Layout.fillWidth: true

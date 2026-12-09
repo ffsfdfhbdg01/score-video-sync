@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.1.0
+
+- Timecode (HH:MM:SS:FF) at the top centre of the video, on by default.
+  Toggle with **T** in the video window or in Settings; the choice is saved.
+- Step-by-step English user guide: `docs/GUIDE.md`.
+- License changed from MIT to **GPL-3.0-or-later** with an additional
+  attribution term (GPL section 7(b), see `NOTICE`): copies and derived works
+  must credit "Score Video Sync by Samuel Szulik
+  (https://github.com/ffsfdfhbdg01)". Version 1.0.0 remains available under MIT.
+- The settings dialog shows the version, author and license.
+
 ## 1.0.0
 
 First release.

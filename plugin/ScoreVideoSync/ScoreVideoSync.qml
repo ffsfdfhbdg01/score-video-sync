@@ -9,7 +9,11 @@
 // * Playback state goes to mpv through a JSON file that the bundled Lua script
 //   (score-video-sync.lua) polls. No helper process, no network port.
 //
-// SPDX-License-Identifier: MIT
+// Score Video Sync
+// Copyright (C) 2026 Samuel Szulik (https://github.com/ffsfdfhbdg01)
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Licensed under the GNU GPL v3 or later with an author-attribution term
+// (GPL section 7(b)); see the files LICENSE and NOTICE.
 
 import QtQuick
 import MuseScore 3.0
@@ -20,8 +24,8 @@ MuseScore {
     id: root
 
     title: "Score Video Sync"
-    description: "Open the video attached to this score in mpv and keep it in sync with playback. Run again to restart; close the video window to stop."
-    version: "1.0.0"
+    description: "Open the video attached to this score in mpv and keep it in sync with playback. Run again to restart; close the video window to stop. By Samuel Szulik, GPL-3.0."
+    version: "1.1.0"
     categoryCode: "playback"
     requiresScore: true
 
@@ -48,6 +52,7 @@ MuseScore {
     property string scoreKey: ""
     property real gainDb: 0
     property bool meterOn: true
+    property bool timecodeOn: true
 
     property real previousPlayTime: -1
     property int movingSamples: 0
@@ -303,6 +308,7 @@ MuseScore {
         root.scoreKey = key
         root.gainDb = Number(entry.gain) || 0
         root.meterOn = config.meter !== false
+        root.timecodeOn = config.timecode !== false
         var target = Number(config.target)
         if (isNaN(target) || config.target === undefined || config.target === null || config.target === "") {
             target = -23
@@ -334,6 +340,7 @@ MuseScore {
             "--script-opts-append=svs-started=" + String(root.startedMs),
             "--script-opts-append=svs-gain=" + root.gainDb.toFixed(2),
             "--script-opts-append=svs-meter=" + (root.meterOn ? "yes" : "no"),
+            "--script-opts-append=svs-timecode=" + (root.timecodeOn ? "yes" : "no"),
             "--script-opts-append=svs-target=" + target.toFixed(1)
         ]
         if (config.onTop !== false) {
@@ -401,13 +408,14 @@ MuseScore {
         }
     }
 
-    // Gain and meter changed in the video window (Up/Down, L) are saved so the
+    // Gain, meter and timecode changed in the video window (Up/Down, L, T) are saved so the
     // next session starts the same way. Re-reads the config to keep other edits.
     function rememberAudioSettings(status) {
         var gain = Number(status.gain)
         var gainChanged = !isNaN(gain) && Math.abs(gain - root.gainDb) > 0.001
         var meterChanged = typeof status.meter === "boolean" && status.meter !== root.meterOn
-        if (!gainChanged && !meterChanged) {
+        var timecodeChanged = typeof status.timecode === "boolean" && status.timecode !== root.timecodeOn
+        if (!gainChanged && !meterChanged && !timecodeChanged) {
             return
         }
         var config = readJson(configFile, pathIn("svs-config.json")) || {}
@@ -423,6 +431,10 @@ MuseScore {
         if (meterChanged) {
             root.meterOn = status.meter
             config.meter = status.meter
+        }
+        if (timecodeChanged) {
+            root.timecodeOn = status.timecode
+            config.timecode = status.timecode
         }
         configFile.source = pathIn("svs-config.json")
         configFile.write(JSON.stringify(config, null, 2) + "\n")

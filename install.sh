@@ -1,4 +1,6 @@
 #!/bin/sh
+# Copyright (C) 2026 Samuel Szulik (https://github.com/ffsfdfhbdg01)
+# SPDX-License-Identifier: GPL-3.0-or-later (see LICENSE and NOTICE)
 # Installs the Score Video Sync plugin for MuseScore Studio 4 on macOS and Linux.
 #
 #   ./install.sh                 install (asks before installing mpv)

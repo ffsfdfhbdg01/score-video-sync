@@ -6,7 +6,11 @@
 -- jumps and nudges the playback speed to absorb small drift. It reports its
 -- own status back to the plugin through a second file (option `svs-status`).
 --
--- SPDX-License-Identifier: MIT
+-- Score Video Sync
+-- Copyright (C) 2026 Samuel Szulik (https://github.com/ffsfdfhbdg01)
+-- SPDX-License-Identifier: GPL-3.0-or-later
+-- Licensed under the GNU GPL v3 or later with an author-attribution term
+-- (GPL section 7(b)); see the files LICENSE and NOTICE.
 
 local mp = require "mp"
 local utils = require "mp.utils"
@@ -26,12 +30,15 @@ local opts = {
     gain = 0.0,            -- video audio gain (dB)
     meter = true,          -- show the loudness meter
     target = -23.0,        -- loudness target (LUFS) the meter is coloured against
+    timecode = true,       -- show the video timecode at the top of the picture
 }
 options.read_options(opts, "svs")
 
 local GAIN_MIN, GAIN_MAX = -40.0, 20.0
 local gain_db = math.max(GAIN_MIN, math.min(GAIN_MAX, tonumber(opts.gain) or 0))
 local meter_on = opts.meter == true
+local timecode_on = opts.timecode == true
+local last_tc = nil -- timecode text currently on screen (nil when hidden)
 local target_lufs = tonumber(opts.target) or -23.0
 local has_audio = false
 local loudness = {}
@@ -65,6 +72,8 @@ local function write_status(state, message)
         mpv = mp.get_property("mpv-version", ""),
         gain = gain_db,
         meter = meter_on,
+        timecode = timecode_on,
+        timecodeText = last_tc,
         audio = has_audio,
         loudness = loudness,
     })
@@ -201,7 +210,7 @@ local function tick()
                 if not announced then
                     announced = true
                     mp.osd_message("Score Video Sync: connected to MuseScore\n"
-                        .. "Up/Down: audio gain 1 dB (Shift: 0.1 dB)   G: 0 dB   L: loudness meter   R: reset meter", 5)
+                        .. "Up/Down: audio gain 1 dB (Shift: 0.1 dB)   G: 0 dB   L: loudness meter   R: reset meter   T: timecode", 5)
                 end
             end
         elseif (tonumber(state.started) or 0) > started_ms then
@@ -404,6 +413,63 @@ local function toggle_meter()
     write_status(closing and "closed" or "running")
 end
 
+-- --------------------------------------------------------------- timecode
+--
+-- SMPTE-style HH:MM:SS:FF of the video position, top centre of the window.
+-- Frames are counted at the video's real rate and labelled at its nominal
+-- rate (29.97 -> 30, 23.976 -> 24), i.e. non-drop-frame.
+
+local tc_overlay = mp.create_osd_overlay("ass-events")
+tc_overlay.res_x, tc_overlay.res_y = 1280, 720
+
+local function video_fps()
+    local fps = mp.get_property_number("container-fps") or mp.get_property_number("estimated-vf-fps")
+    if not fps or fps <= 0 or fps > 300 then
+        return 25
+    end
+    return fps
+end
+
+local function format_timecode(seconds, fps)
+    local nominal = math.floor(fps + 0.5)
+    local frames = math.floor(math.max(0, seconds) * fps + 0.5) -- time-pos is the frame's pts
+    local ff = frames % nominal
+    local total = math.floor(frames / nominal)
+    return string.format("%02d:%02d:%02d:%02d", math.floor(total / 3600), math.floor(total / 60) % 60,
+        total % 60, ff)
+end
+
+local function draw_timecode()
+    local pos = mp.get_property_number("time-pos")
+    if not timecode_on or closing or pos == nil then
+        if last_tc ~= nil then
+            tc_overlay:remove()
+            last_tc = nil
+        end
+        return
+    end
+    local tc = format_timecode(pos, video_fps())
+    if tc == last_tc then
+        return
+    end
+    last_tc = tc
+    local TW, TH = 236, 40
+    local x = math.floor((1280 - TW) / 2)
+    tc_overlay.data = table.concat({
+        rect(x, 14, TW, TH, "101010", "30"),
+        string.format("{\\an8\\pos(640,19)\\bord0\\shad0\\fnmonospace\\b1\\fs31\\1c&HFFFFFF&}%s", tc),
+    }, "\n")
+    tc_overlay:update()
+end
+
+local function toggle_timecode()
+    timecode_on = not timecode_on
+    last_tc = nil
+    draw_timecode()
+    mp.osd_message(timecode_on and "Timecode on" or "Timecode off", 1.2)
+    write_status(closing and "closed" or "running")
+end
+
 if opts.state == "" or opts.session == "" then
     mp.msg.warn("svs-state / svs-session not set; Score Video Sync is inactive")
     return
@@ -411,6 +477,7 @@ end
 
 mp.register_event("file-loaded", setup_audio)
 mp.add_periodic_timer(0.1, draw_meter)
+mp.add_periodic_timer(0.02, draw_timecode)
 
 -- Keys in the video window. Up/Down normally seek in mpv; here the score
 -- drives the position, so they adjust the video's audio level instead.
@@ -421,9 +488,16 @@ mp.add_forced_key_binding("Shift+DOWN", "svs-gain-down-fine", function() set_gai
 mp.add_forced_key_binding("g", "svs-gain-reset", function() set_gain(0) end)
 mp.add_forced_key_binding("l", "svs-meter-toggle", toggle_meter)
 mp.add_forced_key_binding("r", "svs-meter-reset", reset_integrated)
+mp.add_forced_key_binding("t", "svs-timecode-toggle", toggle_timecode)
 -- Script messages let tests (or your own input.conf) drive the same actions.
 mp.register_script_message("svs-gain", function(db) set_gain(tonumber(db) or gain_db, true) end)
 mp.register_script_message("svs-meter-reset", reset_integrated)
+mp.register_script_message("svs-timecode", function(on)
+    timecode_on = on == "yes"
+    last_tc = nil
+    draw_timecode()
+    write_status(closing and "closed" or "running")
+end)
 
 mp.add_periodic_timer(opts.poll, tick)
 mp.add_periodic_timer(0.5, function()

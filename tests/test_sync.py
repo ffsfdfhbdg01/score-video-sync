@@ -6,6 +6,9 @@ generated test video, and checks the player's position through mpv's JSON IPC.
 
 Usage: python tests/test_sync.py [--mpv PATH] [--show]
 Needs only mpv and the Python standard library.
+
+Copyright (C) 2026 Samuel Szulik (https://github.com/ffsfdfhbdg01)
+SPDX-License-Identifier: GPL-3.0-or-later (see LICENSE and NOTICE)
 """
 from __future__ import annotations
 
@@ -225,6 +228,19 @@ def main() -> int:
             run_loop(plugin, 1.0, clock, playing=False)
             pos = position(ipc)
             check("seek while stopped", abs(pos - 50.0) < 0.1, f"time-pos={pos:.3f}")
+
+            # 2b. Timecode overlay: on by default, shows the frame, toggles off/on.
+            wait_for(lambda: plugin.mpv_status().get("timecodeText") == "00:00:50:00", 2)
+            status = plugin.mpv_status()
+            check("timecode on by default", status.get("timecode") is True, str(status.get("timecode")))
+            check("timecode shows HH:MM:SS:FF", status.get("timecodeText") == "00:00:50:00",
+                  str(status.get("timecodeText")))
+            ipc.command("script-message", "svs-timecode", "no")
+            off = wait_for(lambda: plugin.mpv_status().get("timecode") is False
+                           and plugin.mpv_status().get("timecodeText") is None, 2)
+            check("timecode can be turned off", off, str(plugin.mpv_status().get("timecode")))
+            ipc.command("script-message", "svs-timecode", "yes")
+            wait_for(lambda: plugin.mpv_status().get("timecode") is True, 2)
 
             # 3. Playback: after a few seconds the video tracks the score clock.
             run_loop(plugin, 4.0, clock, playing=True)

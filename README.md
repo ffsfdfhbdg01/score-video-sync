@@ -10,12 +10,13 @@ stop, and every click on a measure.
 
 <sub>Demo film: [Sintel](https://durian.blender.org) &copy; Blender Foundation, CC BY 3.0</sub>
 
-[Polska instrukcja → README.pl.md](README.pl.md)
+**[Step-by-step user guide → docs/GUIDE.md](docs/GUIDE.md)** · [Polska instrukcja → README.pl.md](README.pl.md)
 
 - Windows, macOS and Linux
 - Nothing to compile and no helper program: one plugin folder plus mpv
 - Never edits your score
 - Video and timing are remembered per score
+- Timecode (HH:MM:SS:FF) at the top of the picture, on by default
 - Video audio gain in dB and an EBU R128 loudness meter (LUFS, LRA, true peak)
 
 > Score Video Sync is an independent project. It is not affiliated with or
@@ -80,6 +81,13 @@ cannot read the plugin folder.
 
 Times can be typed as seconds (`75.5`) or minutes:seconds (`1:15.5`).
 
+### Timecode
+
+The video's timecode (`hh:mm:ss:ff`, counted from the start of the file at the
+video's frame rate) is shown at the top centre of the picture. Press **T** in
+the video window to hide or show it; the choice is saved and can also be set in
+*Settings*.
+
 ### Video audio and loudness meter
 
 The video window shows a loudness panel (top right) measured **after** the
@@ -99,6 +107,7 @@ Keys in the video window:
 | ↑ / ↓ | video audio gain ±1 dB |
 | Shift+↑ / Shift+↓ | ±0.1 dB |
 | G | gain back to 0 dB |
+| T | show / hide the timecode |
 | L | show / hide the meter |
 | R | reset integrated loudness and LRA |
 
@@ -158,7 +167,13 @@ on Linux, macOS and Windows.
 
 ## License
 
-[MIT](LICENSE)
+Copyright (C) 2026 Samuel Szulik ([github.com/ffsfdfhbdg01](https://github.com/ffsfdfhbdg01)).
+
+Free software under the [GNU GPL v3 or later](LICENSE) with one additional
+term (GPL section 7(b), see [NOTICE](NOTICE)): if you share this code or a work
+based on it, keep the attribution *"Score Video Sync by Samuel Szulik
+(https://github.com/ffsfdfhbdg01)"*, also in the credits or "About" information
+your program shows. Version 1.0.0 was released under MIT.
 
 ## Support
 
