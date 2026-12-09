@@ -4,6 +4,8 @@ Write music to picture in **MuseScore Studio 4**: the video for your score plays
 in an [mpv](https://mpv.io) window that follows MuseScore's playback — play,
 stop, and every click on a measure.
 
+[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/samuelszul)
+
 [Polska instrukcja → README.pl.md](README.pl.md)
 
 - Windows, macOS and Linux
@@ -153,3 +155,8 @@ on Linux, macOS and Windows.
 ## License
 
 [MIT](LICENSE)
+
+## Support
+
+If Score Video Sync saves you time, you can
+[buy me a coffee](https://buymeacoffee.com/samuelszul). Thank you!

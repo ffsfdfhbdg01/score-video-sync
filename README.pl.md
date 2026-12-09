@@ -4,6 +4,8 @@ Komponowanie muzyki do obrazu w **MuseScore Studio 4**: wideo przypisane do
 partytury odtwarza się w oknie [mpv](https://mpv.io) i podąża za
 odtwarzaniem w MuseScore — start, stop i każde kliknięcie w takt.
 
+[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/samuelszul)
+
 [English → README.md](README.md)
 
 - Windows, macOS i Linux
@@ -132,3 +134,8 @@ Wybuch jest w 1:04 filmu i ma wypaść na pierwszą miarę taktu 17:
 ## Licencja
 
 [MIT](LICENSE)
+
+## Wsparcie
+
+Jeśli Score Video Sync oszczędza Ci czas, możesz
+[postawić mi kawę](https://buymeacoffee.com/samuelszul). Dziękuję!
