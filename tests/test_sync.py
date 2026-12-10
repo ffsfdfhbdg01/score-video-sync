@@ -277,6 +277,24 @@ def main() -> int:
                 check("+6 dB gain raises loudness by 6 LU", abs(st + 17.0) < 0.3, f"S={st:.2f}")
                 check("gain reported to the plugin", abs(float(plugin.mpv_status().get("gain", 0)) - 6.0) < 0.01,
                       str(plugin.mpv_status().get("gain")))
+
+                # The gain must survive what MuseScore does next: clicking another
+                # bar (seek while playing) and Stop / Play (seek while paused).
+                clock["t"] -= 20.0
+                run_loop(plugin, 2.5, clock, playing=True)
+                meta = ipc.get("af-metadata/svsmeter") or {}
+                m = float(meta.get("lavfi.r128.M", "nan"))
+                check("gain kept after a jump while playing", abs(m + 17.0) < 0.5, f"M={m:.2f}")
+                run_loop(plugin, 1.0, clock, playing=False)
+                clock["t"] += 7.0
+                run_loop(plugin, 1.0, clock, playing=False)
+                run_loop(plugin, 2.5, clock, playing=True)
+                meta = ipc.get("af-metadata/svsmeter") or {}
+                m = float(meta.get("lavfi.r128.M", "nan"))
+                check("gain kept after stop, click and play", abs(m + 17.0) < 0.5, f"M={m:.2f}")
+                labels = [f.get("label") for f in (ipc.get("af") or [])]
+                check("meter still measures after the gain", labels.index("svsgain") < labels.index("svsmeter"),
+                      str(labels))
                 ipc.command("script-message", "svs-gain", "0")
             else:
                 print("SKIP loudness checks (test video has no audio; install ffmpeg)")

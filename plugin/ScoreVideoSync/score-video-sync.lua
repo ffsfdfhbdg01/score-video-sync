@@ -120,7 +120,10 @@ local function set_speed(speed)
     end
 end
 
+local sync_gain_filter -- defined with the audio code below
+
 local function seek(target)
+    sync_gain_filter()
     mp.commandv("seek", string.format("%.6f", target), "absolute+exact")
     seek_until = mp.get_time() + opts.seek_cooldown
 end
@@ -246,6 +249,29 @@ local function to_db(value)
     return 20 * math.log10(v)
 end
 
+-- mpv rebuilds every lavfi graph from its definition after a seek, which
+-- drops values changed live with af-command. The gain filter's definition is
+-- therefore kept up to date (rewritten right before our own seeks, when the
+-- audio is reset anyway) and the live value is re-applied after every seek.
+local gain_in_filter = nil
+
+local function gain_filter_spec()
+    return string.format("@svsgain:lavfi=[volume=%.6f]", linear(gain_db))
+end
+
+function sync_gain_filter()
+    if has_audio and gain_in_filter ~= gain_db then
+        mp.commandv("af", "add", gain_filter_spec()) -- same label: replaced in place
+        gain_in_filter = gain_db
+    end
+end
+
+local function apply_gain()
+    if has_audio then
+        mp.commandv("af-command", "svsgain", "volume", string.format("%.6f", linear(gain_db)))
+    end
+end
+
 local function add_meter()
     mp.commandv("af", "add", "@svsmeter:lavfi=[ebur128=metadata=1:peak=true]")
 end
@@ -257,7 +283,8 @@ local function setup_audio()
     end
     mp.commandv("af", "remove", "@svsgain")
     mp.commandv("af", "remove", "@svsmeter")
-    mp.commandv("af", "add", string.format("@svsgain:lavfi=[volume=%.6f]", linear(gain_db)))
+    mp.commandv("af", "add", gain_filter_spec())
+    gain_in_filter = gain_db
     add_meter()
 end
 
@@ -266,9 +293,7 @@ local function set_gain(db, quiet)
     if math.abs(gain_db) < 0.005 then
         gain_db = 0
     end
-    if has_audio then
-        mp.commandv("af-command", "svsgain", "volume", string.format("%.6f", linear(gain_db)))
-    end
+    apply_gain()
     if not quiet then
         mp.osd_message(string.format("Video audio gain: %+.1f dB", gain_db), 1.5)
     end
@@ -476,6 +501,7 @@ if opts.state == "" or opts.session == "" then
 end
 
 mp.register_event("file-loaded", setup_audio)
+mp.register_event("playback-restart", apply_gain) -- after any seek, ours or not
 mp.add_periodic_timer(0.1, draw_meter)
 -- Redraw the timecode only when the position changes (once per shown frame,
 -- or on a seek), not on a timer.
