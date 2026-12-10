@@ -25,7 +25,7 @@ MuseScore {
 
     title: "Score Video Sync"
     description: "Open the video attached to this score in mpv and keep it in sync with playback. Run again to restart; close the video window to stop. By Samuel Szulik, GPL-3.0."
-    version: "1.1.0"
+    version: "1.1.1"
     categoryCode: "playback"
     requiresScore: true
 

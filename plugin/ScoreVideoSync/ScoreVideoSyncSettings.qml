@@ -19,7 +19,7 @@ MuseScore {
 
     title: "Score Video Sync: Settings"
     description: "Attach a video to this score and set how score time maps to video time."
-    version: "1.1.0"
+    version: "1.1.1"
     categoryCode: "playback"
     pluginType: "dialog"
     requiresScore: true

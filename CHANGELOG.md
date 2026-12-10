@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.1
+
+- Fix: the video audio gain set with Up/Down fell back to its starting value
+  whenever MuseScore moved the playhead (clicking a bar, Stop / Play). The gain
+  now stays where you set it.
+- The timecode redraws only when the picture changes, instead of on a timer.
+
 ## 1.1.0
 
 - Timecode (HH:MM:SS:FF) at the top centre of the video, on by default.
